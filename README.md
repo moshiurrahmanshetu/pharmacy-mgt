@@ -1,6 +1,6 @@
 # PharmaCare RMS - Role-Based Pharmacy Management System
 
-> **PHASE 1, PHASE 2 & PHASE 3: Auth (RBAC), Inventory & Procurement/Purchases**
+> **PHASE 1, PHASE 2, PHASE 3 & PHASE 4: Auth (RBAC), Inventory, Purchases & Sales/POS**
 
 A lightweight, secure, and modern Pharmacy Management System built with **Raw PHP (PDO)**, **MySQL**, **Bootstrap 5**, and **Vanilla JavaScript**.
 
@@ -25,11 +25,14 @@ pharmacy-mgt/
 │   │   ├── process_purchase.php    # Atomic transaction handler & batch stock increment
 │   │   ├── purchases.php           # Purchase invoices list with filtering & KPI metrics
 │   │   └── view_purchase.php       # Printable purchase invoice detail view
+│   ├── sales/
+│   │   ├── invoice.php             # Admin universal sales invoice view
+│   │   └── sales.php               # Master sales ledger across all staff with KPI metrics
 │   └── supplier/
 │       └── suppliers.php           # Supplier CRUD (AJAX modals + purchase FK protection)
 ├── assets/
 │   ├── css/
-│   │   └── style.css               # SaaS professional theme (Navy/Teal/Slate)
+│   │   └── style.css               # SaaS professional theme (Navy/Teal/Slate + print styles)
 │   ├── images/
 │   │   ├── default_avatar.svg      # Default user avatar placeholder
 │   │   └── logo.svg                # PharmaCare SVG Brand Logo
@@ -40,18 +43,25 @@ pharmacy-mgt/
 │   ├── logout.php                  # Session destruction & redirect
 │   └── process_login.php           # PDO prepared auth with bcrypt verification
 ├── cashier/
-│   └── dashboard.php               # Cashier dashboard shell (Role-guarded)
+│   ├── dashboard.php               # Cashier dashboard shell (Role-guarded)
+│   └── pos/
+│       ├── ajax_search_medicine.php # Live search & FEFO batch JSON endpoint
+│       ├── invoice.php             # Printable customer receipt
+│       ├── pos.php                 # POS terminal interface (search, batch picker, cart)
+│       ├── process_sale.php        # Atomic sale transaction & batch stock deduction
+│       └── sales_history.php       # Cashier personal sales log & metrics
 ├── config/
 │   ├── constants.php               # Global settings, dynamic BASE_URL
 │   └── db.php                      # Reusable PDO database connection handler
 ├── database/
 │   ├── 01_users_table.sql          # Phase 1: Database schema + default admin seed
 │   ├── 02_inventory_tables.sql      # Phase 2: Categories, Medicines, Batches + sample data
-│   └── 03_purchase_tables.sql       # Phase 3: Suppliers, Purchases, Purchase Items
+│   ├── 03_purchase_tables.sql       # Phase 3: Suppliers, Purchases, Purchase Items
+│   └── 04_sales_tables.sql          # Phase 4: Sales Invoices & Line Items with Batch FKs
 ├── includes/
 │   ├── auth_check.php              # Session & role-based route guard
 │   ├── footer.php                  # Global footer component
-│   ├── functions.php               # Sanitization, flash messages, stock calculator, RBAC
+│   ├── functions.php               # Sanitization, flash messages, stock calculator, invoice gens
 │   ├── header.php                  # Global topbar & HTML head component
 │   └── sidebar.php                 # Role-aware collapsible sidebar
 ├── pharmacist/
@@ -59,6 +69,12 @@ pharmacy-mgt/
 │   ├── medicine/
 │   │   ├── medicines.php           # Read-only medicine catalog & stock tracking
 │   │   └── view_medicine.php       # Read-only medicine & batch breakdown
+│   ├── pos/
+│   │   ├── ajax_search_medicine.php # Live search & FEFO batch endpoint
+│   │   ├── invoice.php             # Pharmacist printable customer receipt
+│   │   ├── pos.php                 # Pharmacist POS dispensing terminal
+│   │   ├── process_sale.php        # Pharmacist sale transaction handler
+│   │   └── sales_history.php       # Pharmacist personal sales log
 │   └── purchase/
 │       ├── purchases.php           # Read-only purchase invoices catalog
 │       └── view_purchase.php       # Read-only purchase invoice detail view
@@ -82,12 +98,14 @@ pharmacy-mgt/
    - `database/01_users_table.sql`
    - `database/02_inventory_tables.sql`
    - `database/03_purchase_tables.sql`
+   - `database/04_sales_tables.sql`
 
 Alternatively via MySQL Command Line:
 ```bash
 mysql -u root -p < database/01_users_table.sql
 mysql -u root -p < database/02_inventory_tables.sql
 mysql -u root -p < database/03_purchase_tables.sql
+mysql -u root -p < database/04_sales_tables.sql
 ```
 
 ### 3. Configuration
@@ -121,10 +139,10 @@ Then visit `http://localhost:8000`.
 
 ---
 
-## 🛡️ Key Features Implemented Across Phases 1, 2 & 3
+## 🛡️ Key Features Implemented Across Phases 1, 2, 3 & 4
 
-- **Atomic Purchase Transactions**: Every purchase order writes to `purchases` and `purchase_items` and seamlessly increases `medicine_batches` quantity (or creates a new batch) inside a single PDO database transaction.
+- **FEFO (First-Expiry-First-Out) POS Dispensing**: Automatically recommends and prioritizes selling from the nearest-expiring batch first while allowing manual batch choice.
+- **Pessimistic Concurrency & Atomic Sale Transactions**: `process_sale.php` validates and locks batch inventory (`FOR UPDATE`) inside a PDO database transaction, preventing overselling even during simultaneous checkouts.
 - **Dynamic Stock Calculation**: Inventory stock is calculated dynamically via `SUM(quantity)` from active batches (`getMedicineStock()`) — zero duplicate or desynchronized stock data.
-- **Supplier Relationship Management**: Complete vendor database with purchase history protection (suppliers with active invoice history cannot be deleted).
-- **Proactive Expiry Tracking**: Categorizes batches in real-time as **Valid**, **Near Expiry (≤90 days)**, or **Expired**.
-- **Role-Based Access Control (RBAC)**: Distinct permissions for **Administrator** (Full Management), **Pharmacist** (Read-Only Inventory & Purchases), and **Cashier** (Restricted).
+- **Printable Receipts & Invoices**: Styled customer receipts with print-optimized CSS hiding navigation and interface chrome during printing.
+- **Role-Based Access Control (RBAC)**: Distinct permissions for **Administrator** (Master Sales Ledger & Universal Invoices), **Pharmacist** (Dispensing POS & Personal Sales), and **Cashier** (Retail POS & Personal Sales).

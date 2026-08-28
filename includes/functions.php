@@ -351,4 +351,33 @@ function getSupplierList(bool $activeOnly = true): array {
     }
 }
 
+/**
+ * =============================================================================
+ * Phase 4 Helper Functions: Sales & POS (Point of Sale)
+ * =============================================================================
+ */
+
+/**
+ * Generate next formatted sales invoice number (e.g. INV-00001).
+ *
+ * @return string
+ */
+function generate_next_sales_invoice(): string {
+    global $pdo;
+    if (!$pdo) {
+        require_once __DIR__ . '/../config/db.php';
+    }
+    
+    try {
+        $stmt = $pdo->query("SELECT MAX(id) AS max_id FROM sales");
+        $maxId = (int)$stmt->fetchColumn();
+        $nextId = $maxId + 1;
+        return sprintf("INV-%05d", $nextId);
+    } catch (PDOException $e) {
+        error_log("Error generating sales invoice number: " . $e->getMessage());
+        return "INV-" . str_pad((string)time(), 5, '0', STR_PAD_LEFT);
+    }
+}
+
+
 

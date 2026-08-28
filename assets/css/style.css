@@ -429,3 +429,53 @@ body.sidebar-collapsed .main-wrapper {
   border-radius: 10px;
   box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04);
 }
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.card-hover:hover {
+  border-color: var(--teal-primary) !important;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.08) !important;
+}
+
+.active-batch-choice {
+  background-color: var(--teal-light) !important;
+  border-color: var(--teal-primary) !important;
+}
+
+/* ==========================================================================
+   Print Media Query
+   ========================================================================== */
+@media print {
+  .sidebar,
+  .topbar,
+  .sidebar-backdrop,
+  .d-print-none,
+  .btn,
+  footer {
+    display: none !important;
+  }
+
+  .main-wrapper {
+    margin-left: 0 !important;
+    padding: 0 !important;
+  }
+
+  .content-area {
+    padding: 0 !important;
+  }
+
+  .card-saas {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    font-size: 12pt;
+  }
+}
+
