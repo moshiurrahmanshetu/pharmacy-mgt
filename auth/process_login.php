@@ -28,10 +28,13 @@ try {
     $stmt = $pdo->prepare("
         SELECT id, full_name, username, email, password, role, avatar, status 
         FROM users 
-        WHERE username = :identifier OR email = :identifier 
+        WHERE username = :u_identifier OR email = :e_identifier 
         LIMIT 1
     ");
-    $stmt->execute([':identifier' => $identifier]);
+    $stmt->execute([
+        ':u_identifier' => $identifier,
+        ':e_identifier' => $identifier
+    ]);
     $user = $stmt->fetch();
 
     // Verify user existence and password hash
@@ -62,8 +65,8 @@ try {
     set_flash('success', 'Welcome back, ' . $user['full_name'] . '!');
     redirect(get_role_dashboard($user['role']));
 
-} catch (PDOException $e) {
+} catch (Throwable $e) {
     error_log("Login Query Error: " . $e->getMessage());
-    set_flash('danger', 'An unexpected system error occurred. Please try again later.');
+    set_flash('danger', 'System error: ' . $e->getMessage());
     redirect('auth/login.php');
 }

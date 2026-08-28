@@ -50,4 +50,9 @@ VALUES (
   '+1 (555) 019-2834',
   'active'
 )
-ON DUPLICATE KEY UPDATE `username` = `username`;
+ON DUPLICATE KEY UPDATE 
+  `password` = VALUES(`password`),
+  `full_name` = VALUES(`full_name`),
+  `email` = VALUES(`email`),
+  `role` = VALUES(`role`),
+  `status` = VALUES(`status`);
