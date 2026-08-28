@@ -1,6 +1,6 @@
 # PharmaCare RMS - Role-Based Pharmacy Management System
 
-> **PHASE 1 & PHASE 2: Foundation, Authentication (RBAC) & Inventory Module**
+> **PHASE 1, PHASE 2 & PHASE 3: Auth (RBAC), Inventory & Procurement/Purchases**
 
 A lightweight, secure, and modern Pharmacy Management System built with **Raw PHP (PDO)**, **MySQL**, **Bootstrap 5**, and **Vanilla JavaScript**.
 
@@ -12,14 +12,21 @@ A lightweight, secure, and modern Pharmacy Management System built with **Raw PH
 pharmacy-mgt/
 ├── admin/
 │   ├── dashboard.php               # Admin dashboard shell (Role-guarded)
-│   └── medicine/
-│       ├── add_batch.php           # Add new batch to existing medicine
-│       ├── add_medicine.php        # Register new medicine with full specifications
-│       ├── batches.php             # Global batch tracker & expiry alert dashboard
-│       ├── categories.php          # Category CRUD (AJAX modals + FK protection)
-│       ├── edit_medicine.php       # Update medicine details
-│       ├── medicines.php           # Medicine catalog with search, filter & low-stock alerts
-│       └── view_medicine.php       # Medicine overview + active batches & expiry breakdown
+│   ├── medicine/
+│   │   ├── add_batch.php           # Add new batch to existing medicine
+│   │   ├── add_medicine.php        # Register new medicine with full specifications
+│   │   ├── batches.php             # Global batch tracker & expiry alert dashboard
+│   │   ├── categories.php          # Category CRUD (AJAX modals + FK protection)
+│   │   ├── edit_medicine.php       # Update medicine details
+│   │   ├── medicines.php           # Medicine catalog with search, filter & low-stock alerts
+│   │   └── view_medicine.php       # Medicine overview + active batches & expiry breakdown
+│   ├── purchase/
+│   │   ├── add_purchase.php        # Multi-item dynamic purchase entry screen
+│   │   ├── process_purchase.php    # Atomic transaction handler & batch stock increment
+│   │   ├── purchases.php           # Purchase invoices list with filtering & KPI metrics
+│   │   └── view_purchase.php       # Printable purchase invoice detail view
+│   └── supplier/
+│       └── suppliers.php           # Supplier CRUD (AJAX modals + purchase FK protection)
 ├── assets/
 │   ├── css/
 │   │   └── style.css               # SaaS professional theme (Navy/Teal/Slate)
@@ -39,7 +46,8 @@ pharmacy-mgt/
 │   └── db.php                      # Reusable PDO database connection handler
 ├── database/
 │   ├── 01_users_table.sql          # Phase 1: Database schema + default admin seed
-│   └── 02_inventory_tables.sql      # Phase 2: Categories, Medicines, Batches + sample data
+│   ├── 02_inventory_tables.sql      # Phase 2: Categories, Medicines, Batches + sample data
+│   └── 03_purchase_tables.sql       # Phase 3: Suppliers, Purchases, Purchase Items
 ├── includes/
 │   ├── auth_check.php              # Session & role-based route guard
 │   ├── footer.php                  # Global footer component
@@ -48,9 +56,12 @@ pharmacy-mgt/
 │   └── sidebar.php                 # Role-aware collapsible sidebar
 ├── pharmacist/
 │   ├── dashboard.php               # Pharmacist dashboard shell (Role-guarded)
-│   └── medicine/
-│       ├── medicines.php           # Read-only medicine catalog & stock tracking
-│       └── view_medicine.php       # Read-only medicine & batch breakdown
+│   ├── medicine/
+│   │   ├── medicines.php           # Read-only medicine catalog & stock tracking
+│   │   └── view_medicine.php       # Read-only medicine & batch breakdown
+│   └── purchase/
+│       ├── purchases.php           # Read-only purchase invoices catalog
+│       └── view_purchase.php       # Read-only purchase invoice detail view
 ├── index.php                       # Smart router (redirects to login or dashboard)
 └── README.md                       # Setup and usage documentation
 ```
@@ -70,11 +81,13 @@ pharmacy-mgt/
 3. Import the SQL scripts in numerical order:
    - `database/01_users_table.sql`
    - `database/02_inventory_tables.sql`
+   - `database/03_purchase_tables.sql`
 
 Alternatively via MySQL Command Line:
 ```bash
 mysql -u root -p < database/01_users_table.sql
 mysql -u root -p < database/02_inventory_tables.sql
+mysql -u root -p < database/03_purchase_tables.sql
 ```
 
 ### 3. Configuration
@@ -108,13 +121,10 @@ Then visit `http://localhost:8000`.
 
 ---
 
-## 🛡️ Key Features Implemented in Phase 2
+## 🛡️ Key Features Implemented Across Phases 1, 2 & 3
 
-- **Dynamic Stock Calculation**: Stock is always calculated dynamically via `SUM(quantity)` on `medicine_batches` (`getMedicineStock()`) rather than stored redundantly on `medicines`.
-- **Intelligent Expiry Tracking**:
-  - **Expired**: `expiry_date < CURRENT_DATE` (Gray badge)
-  - **Near Expiry**: `expiry_date <= CURRENT_DATE + 90 DAYS` (Amber badge)
-  - **Valid**: `expiry_date > CURRENT_DATE + 90 DAYS` (Green badge)
-- **Category Management**: AJAX modal-based Add/Edit with foreign-key constraint protection (cannot delete categories containing active medicines).
-- **Low Stock Highlights**: Visual amber indicators on medicine list when `total_stock <= minimum_stock`.
-- **Role-Based Separation**: Full CRUD for Administrators; strictly read-only catalog for Pharmacists; hidden for Cashiers.
+- **Atomic Purchase Transactions**: Every purchase order writes to `purchases` and `purchase_items` and seamlessly increases `medicine_batches` quantity (or creates a new batch) inside a single PDO database transaction.
+- **Dynamic Stock Calculation**: Inventory stock is calculated dynamically via `SUM(quantity)` from active batches (`getMedicineStock()`) — zero duplicate or desynchronized stock data.
+- **Supplier Relationship Management**: Complete vendor database with purchase history protection (suppliers with active invoice history cannot be deleted).
+- **Proactive Expiry Tracking**: Categorizes batches in real-time as **Valid**, **Near Expiry (≤90 days)**, or **Expired**.
+- **Role-Based Access Control (RBAC)**: Distinct permissions for **Administrator** (Full Management), **Pharmacist** (Read-Only Inventory & Purchases), and **Cashier** (Restricted).

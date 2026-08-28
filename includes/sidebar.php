@@ -68,6 +68,29 @@ $currentPage = $current_page ?? 'dashboard';
                 <span>Batches & Expiry</span>
             </a>
         </li>
+
+        <li class="sidebar-heading">Procurement & Suppliers</li>
+
+        <li class="sidebar-item">
+            <a href="<?= BASE_URL ?>admin/supplier/suppliers.php" class="sidebar-link <?= ($currentPage === 'suppliers') ? 'active' : '' ?>">
+                <i class="bi bi-truck"></i>
+                <span>Suppliers</span>
+            </a>
+        </li>
+
+        <li class="sidebar-item">
+            <a href="<?= BASE_URL ?>admin/purchase/purchases.php" class="sidebar-link <?= ($currentPage === 'purchases') ? 'active' : '' ?>">
+                <i class="bi bi-receipt"></i>
+                <span>All Purchases</span>
+            </a>
+        </li>
+
+        <li class="sidebar-item">
+            <a href="<?= BASE_URL ?>admin/purchase/add_purchase.php" class="sidebar-link <?= ($currentPage === 'add_purchase') ? 'active' : '' ?>">
+                <i class="bi bi-cart-plus"></i>
+                <span>New Purchase</span>
+            </a>
+        </li>
         <?php endif; ?>
 
         <?php if ($role === 'pharmacist'): ?>
@@ -77,6 +100,15 @@ $currentPage = $current_page ?? 'dashboard';
             <a href="<?= BASE_URL ?>pharmacist/medicine/medicines.php" class="sidebar-link <?= ($currentPage === 'medicines') ? 'active' : '' ?>">
                 <i class="bi bi-capsule"></i>
                 <span>View Medicines</span>
+            </a>
+        </li>
+
+        <li class="sidebar-heading">Procurement</li>
+
+        <li class="sidebar-item">
+            <a href="<?= BASE_URL ?>pharmacist/purchase/purchases.php" class="sidebar-link <?= ($currentPage === 'purchases') ? 'active' : '' ?>">
+                <i class="bi bi-receipt"></i>
+                <span>Purchases</span>
             </a>
         </li>
         <?php endif; ?>

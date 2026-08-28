@@ -297,3 +297,58 @@ function getAllCategories(bool $activeOnly = true): array {
     }
 }
 
+/**
+ * =============================================================================
+ * Phase 3 Helper Functions: Supplier & Purchase Management
+ * =============================================================================
+ */
+
+/**
+ * Generate next formatted purchase invoice number (e.g. PUR-00001).
+ *
+ * @return string
+ */
+function generate_next_purchase_invoice(): string {
+    global $pdo;
+    if (!$pdo) {
+        require_once __DIR__ . '/../config/db.php';
+    }
+    
+    try {
+        $stmt = $pdo->query("SELECT MAX(id) AS max_id FROM purchases");
+        $maxId = (int)$stmt->fetchColumn();
+        $nextId = $maxId + 1;
+        return sprintf("PUR-%05d", $nextId);
+    } catch (PDOException $e) {
+        error_log("Error generating purchase invoice number: " . $e->getMessage());
+        return "PUR-" . str_pad((string)time(), 5, '0', STR_PAD_LEFT);
+    }
+}
+
+/**
+ * Retrieve list of suppliers for dropdown selection.
+ *
+ * @param bool $activeOnly
+ * @return array
+ */
+function getSupplierList(bool $activeOnly = true): array {
+    global $pdo;
+    if (!$pdo) {
+        require_once __DIR__ . '/../config/db.php';
+    }
+    
+    try {
+        $sql = "SELECT id, supplier_name, company_name, phone, email, status FROM suppliers";
+        if ($activeOnly) {
+            $sql .= " WHERE status = 'active'";
+        }
+        $sql .= " ORDER BY supplier_name ASC";
+        $stmt = $pdo->query($sql);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        error_log("Error in getSupplierList: " . $e->getMessage());
+        return [];
+    }
+}
+
+
