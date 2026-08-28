@@ -125,16 +125,49 @@ require_once __DIR__ . '/../../includes/header.php';
                 <!-- Cart Summary & Checkout Footer -->
                 <div class="card-footer bg-light border-top p-3">
                     
-                    <!-- Customer Information Row -->
-                    <div class="row g-2 mb-3">
-                        <div class="col-7">
-                            <label for="customerNameInput" class="form-label smaller fw-semibold text-secondary mb-1">Customer Name</label>
-                            <input type="text" class="form-control form-control-sm" id="customerNameInput" value="Walk-in Customer" placeholder="Customer name">
+                    <!-- Customer Information & Selection Section -->
+                    <div class="mb-3 p-2 bg-white rounded border">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="form-label smaller fw-bold text-navy mb-0">
+                                <i class="bi bi-person text-teal me-1"></i> Patient / Customer
+                            </label>
+                            <div class="d-flex gap-1">
+                                <button type="button" class="btn btn-xs btn-outline-teal py-0 px-2" style="font-size: 0.72rem;" id="quickAddCustModalBtn">
+                                    <i class="bi bi-plus-lg me-1"></i> New
+                                </button>
+                                <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2" style="font-size: 0.72rem;" id="walkInCustBtn">
+                                    Walk-in
+                                </button>
+                            </div>
                         </div>
-                        <div class="col-5">
-                            <label for="customerPhoneInput" class="form-label smaller fw-semibold text-secondary mb-1">Phone (Optional)</label>
-                            <input type="text" class="form-control form-control-sm" id="customerPhoneInput" placeholder="e.g. 555-0192">
+
+                        <!-- Selected Customer Display Box -->
+                        <div id="selectedCustDisplay" class="d-flex justify-content-between align-items-center p-2 bg-light rounded mb-2 border border-teal-subtle">
+                            <div class="overflow-hidden me-2">
+                                <div class="fw-bold text-navy small text-truncate" id="selectedCustName">Walk-in Customer</div>
+                                <div class="text-muted smaller" style="font-size: 0.72rem;" id="selectedCustPhone">Retail Walk-in</div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-link text-secondary p-0 text-decoration-none" id="changeCustBtn" title="Change Customer">
+                                <i class="bi bi-pencil-square"></i>
+                            </button>
                         </div>
+
+                        <!-- Searchable Customer Input with Dropdown (Hidden when selected) -->
+                        <div id="custSearchWrapper" class="position-relative d-none">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-light text-muted"><i class="bi bi-search"></i></span>
+                                <input type="text" class="form-control" id="custSearchInput" placeholder="Search patient name or phone..." autocomplete="off">
+                                <button class="btn btn-outline-secondary" type="button" id="closeCustSearchBtn"><i class="bi bi-x"></i></button>
+                            </div>
+                            <!-- Autocomplete Dropdown List -->
+                            <div id="custSearchResults" class="list-group position-absolute w-100 shadow-sm mt-1 d-none" style="z-index: 1050; max-height: 180px; overflow-y: auto;">
+                            </div>
+                        </div>
+
+                        <!-- Hidden Inputs -->
+                        <input type="hidden" id="customerIdInput" value="">
+                        <input type="hidden" id="customerNameInput" value="Walk-in Customer">
+                        <input type="hidden" id="customerPhoneInput" value="">
                     </div>
 
                     <!-- Totals & Payment Calculations -->
@@ -190,6 +223,51 @@ require_once __DIR__ . '/../../includes/header.php';
             </div>
         </div>
 
+    </div>
+</div>
+
+<!-- =========================================================================
+     Quick Add Customer Modal
+     ========================================================================= -->
+<div class="modal fade" id="quickAddCustomerModal" tabindex="-1" aria-labelledby="quickAddCustomerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-light border-bottom">
+                <h6 class="modal-title fw-bold text-navy" id="quickAddCustomerModalLabel">
+                    <i class="bi bi-person-plus text-teal me-1"></i> Quick Register Patient / Customer
+                </h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="quickAddCustomerForm">
+                    <input type="hidden" name="ajax" value="1">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="quickCustName" class="form-label small fw-semibold text-secondary">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-sm" id="quickCustName" name="full_name" placeholder="e.g. Jane Doe" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="quickCustPhone" class="form-label small fw-semibold text-secondary">Phone Number <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-sm" id="quickCustPhone" name="phone" placeholder="e.g. 555-0192" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="quickCustEmail" class="form-label small fw-semibold text-secondary">Email</label>
+                            <input type="email" class="form-control form-control-sm" id="quickCustEmail" name="email" placeholder="Optional email">
+                        </div>
+                        <div class="col-12">
+                            <label for="quickCustAddress" class="form-label small fw-semibold text-secondary">Address / Notes</label>
+                            <input type="text" class="form-control form-control-sm" id="quickCustAddress" name="address" placeholder="Address or medical remarks">
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-teal btn-sm px-3" id="saveQuickCustBtn">
+                            <i class="bi bi-check2 me-1"></i> Save & Select
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -266,14 +344,176 @@ document.addEventListener('DOMContentLoaded', () => {
     const cartCountBadge = document.getElementById('cartItemCountBadge');
     const clearCartBtn = document.getElementById('clearCartBtn');
 
+    const customerIdInput = document.getElementById('customerIdInput');
     const customerNameInput = document.getElementById('customerNameInput');
     const customerPhoneInput = document.getElementById('customerPhoneInput');
+    const selectedCustDisplay = document.getElementById('selectedCustDisplay');
+    const selectedCustName = document.getElementById('selectedCustName');
+    const selectedCustPhone = document.getElementById('selectedCustPhone');
+    const changeCustBtn = document.getElementById('changeCustBtn');
+    const custSearchWrapper = document.getElementById('custSearchWrapper');
+    const custSearchInput = document.getElementById('custSearchInput');
+    const custSearchResults = document.getElementById('custSearchResults');
+    const closeCustSearchBtn = document.getElementById('closeCustSearchBtn');
+    const walkInCustBtn = document.getElementById('walkInCustBtn');
+    const quickAddCustModalBtn = document.getElementById('quickAddCustModalBtn');
+    const quickAddCustomerModal = new bootstrap.Modal(document.getElementById('quickAddCustomerModal'));
+    const quickAddCustomerForm = document.getElementById('quickAddCustomerForm');
+
     const posSubtotalDisplay = document.getElementById('posSubtotalDisplay');
     const posDiscountInput = document.getElementById('posDiscountInput');
     const posGrandTotalDisplay = document.getElementById('posGrandTotalDisplay');
     const posPaidInput = document.getElementById('posPaidInput');
     const posDueDisplay = document.getElementById('posDueDisplay');
     const completeSaleBtn = document.getElementById('completeSaleBtn');
+
+    // Customer Selection Logic
+    function selectCustomer(id, name, phone) {
+        if (id) {
+            customerIdInput.value = id;
+            customerNameInput.value = name;
+            customerPhoneInput.value = phone || '';
+            selectedCustName.textContent = name;
+            selectedCustPhone.textContent = phone ? `Phone: ${phone}` : 'Registered Patient';
+        } else {
+            customerIdInput.value = '';
+            customerNameInput.value = 'Walk-in Customer';
+            customerPhoneInput.value = '';
+            selectedCustName.textContent = 'Walk-in Customer';
+            selectedCustPhone.textContent = 'Retail Walk-in';
+        }
+
+        custSearchWrapper.classList.add('d-none');
+        selectedCustDisplay.classList.remove('d-none');
+        custSearchResults.classList.add('d-none');
+        custSearchInput.value = '';
+    }
+
+    changeCustBtn.addEventListener('click', () => {
+        selectedCustDisplay.classList.add('d-none');
+        custSearchWrapper.classList.remove('d-none');
+        custSearchInput.focus();
+    });
+
+    closeCustSearchBtn.addEventListener('click', () => {
+        custSearchWrapper.classList.add('d-none');
+        selectedCustDisplay.classList.remove('d-none');
+        custSearchResults.classList.add('d-none');
+    });
+
+    walkInCustBtn.addEventListener('click', () => {
+        selectCustomer(null, 'Walk-in Customer', '');
+    });
+
+    quickAddCustModalBtn.addEventListener('click', () => {
+        quickAddCustomerForm.reset();
+        quickAddCustomerModal.show();
+    });
+
+    // Quick-Add Form AJAX Submit
+    quickAddCustomerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const formData = new FormData(quickAddCustomerForm);
+        formData.append('ajax', '1');
+
+        const saveBtn = document.getElementById('saveQuickCustBtn');
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span> Saving...';
+
+        fetch('<?= BASE_URL ?>cashier/customer/add_customer.php', {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(res => res.json())
+        .then(data => {
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = '<i class="bi bi-check2 me-1"></i> Save & Select';
+            if (data.success) {
+                quickAddCustomerModal.hide();
+                selectCustomer(data.customer_id, data.full_name, data.phone);
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Customer Registered',
+                    text: `Customer ${data.full_name} registered and selected for this sale.`,
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Registration Error',
+                    text: data.message || 'Could not register customer.'
+                });
+            }
+        })
+        .catch(err => {
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = '<i class="bi bi-check2 me-1"></i> Save & Select';
+            console.error(err);
+            Swal.fire({ icon: 'error', title: 'Network Error', text: 'Error connecting to server.' });
+        });
+    });
+
+    // Live Customer Search Autocomplete
+    let custSearchTimeout = null;
+    custSearchInput.addEventListener('input', () => {
+        clearTimeout(custSearchTimeout);
+        const q = custSearchInput.value.trim();
+        if (q.length < 1) {
+            custSearchResults.classList.add('d-none');
+            custSearchResults.innerHTML = '';
+            return;
+        }
+
+        custSearchTimeout = setTimeout(() => {
+            fetch(`<?= BASE_URL ?>cashier/pos/ajax_search_customer.php?q=${encodeURIComponent(q)}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success && data.customers && data.customers.length > 0) {
+                        custSearchResults.innerHTML = '';
+                        data.customers.forEach(c => {
+                            const a = document.createElement('a');
+                            a.href = '#';
+                            a.className = 'list-group-item list-group-item-action py-2 px-3';
+                            a.innerHTML = `
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <strong class="text-navy small">${c.full_name}</strong>
+                                    <span class="badge bg-light text-secondary border font-monospace-sm smaller">${c.phone}</span>
+                                </div>
+                                ${c.address ? `<div class="smaller text-muted text-truncate" style="font-size: 0.72rem;">${c.address}</div>` : ''}
+                            `;
+                            a.addEventListener('click', (ev) => {
+                                ev.preventDefault();
+                                selectCustomer(c.id, c.full_name, c.phone);
+                            });
+                            custSearchResults.appendChild(a);
+                        });
+                        custSearchResults.classList.remove('d-none');
+                    } else {
+                        custSearchResults.innerHTML = `
+                            <div class="list-group-item text-muted small py-2 px-3">
+                                No matching customers found. 
+                                <button type="button" class="btn btn-link btn-xs p-0 text-teal" id="inlineQuickAddBtn">Quick Add?</button>
+                            </div>
+                        `;
+                        const inlineAdd = document.getElementById('inlineQuickAddBtn');
+                        if (inlineAdd) {
+                            inlineAdd.addEventListener('click', () => {
+                                custSearchResults.classList.add('d-none');
+                                quickAddCustomerForm.reset();
+                                document.getElementById('quickCustName').value = q;
+                                quickAddCustomerModal.show();
+                            });
+                        }
+                        custSearchResults.classList.remove('d-none');
+                    }
+                })
+                .catch(err => {
+                    console.error("Customer search error:", err);
+                });
+        }, 250);
+    });
 
     // Batch Modal Elements
     const batchModalEl = document.getElementById('batchSelectModal');
@@ -372,7 +612,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // FEFO: The first batch in the list is the earliest expiring
         medicine.batches.forEach((b, idx) => {
             const isFirst = (idx === 0);
             const itemLabel = document.createElement('label');
@@ -450,7 +689,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const qty = parseInt(modalItemQty.value, 10) || 1;
         const batchId = currentSelectedBatch.id;
 
-        // Check if this batch is already in the cart
         const existingIdx = cart.findIndex(c => c.batch_id === batchId);
         if (existingIdx !== -1) {
             const newTotalQty = cart[existingIdx].quantity + qty;
@@ -603,12 +841,14 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        const customerId = customerIdInput.value ? parseInt(customerIdInput.value, 10) : null;
         const customerName = customerNameInput.value.trim() || 'Walk-in Customer';
         const customerPhone = customerPhoneInput.value.trim();
         const discount = Math.max(0, parseFloat(posDiscountInput.value) || 0);
         const paidAmount = Math.max(0, parseFloat(posPaidInput.value) || 0);
 
         const payload = {
+            customer_id: customerId,
             customer_name: customerName,
             customer_phone: customerPhone,
             discount: discount,
@@ -632,7 +872,6 @@ document.addEventListener('DOMContentLoaded', () => {
         .then(res => res.json())
         .then(data => {
             if (data.success) {
-                // Success: Redirect to invoice view
                 window.location.href = `<?= BASE_URL ?>cashier/pos/invoice.php?id=${data.sale_id}`;
             } else {
                 completeSaleBtn.disabled = false;
@@ -663,3 +902,4 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 <?php require_once __DIR__ . '/../../includes/footer.php'; ?>
+

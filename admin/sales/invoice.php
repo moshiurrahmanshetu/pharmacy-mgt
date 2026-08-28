@@ -101,8 +101,16 @@ require_once __DIR__ . '/../../includes/header.php';
                 <!-- Invoice Meta Details -->
                 <div class="row mb-4">
                     <div class="col-6">
-                        <div class="smaller text-muted text-uppercase fw-semibold mb-1">Customer Details</div>
-                        <div class="fw-bold text-navy"><?= htmlspecialchars($sale['customer_name'] ?: 'Walk-in Customer') ?></div>
+                        <div class="smaller text-muted text-uppercase fw-semibold mb-1">Billed To</div>
+                        <?php if (!empty($sale['customer_id'])): ?>
+                            <div class="fw-bold text-navy">
+                                <a href="<?= BASE_URL ?>admin/customer/view_customer.php?id=<?= $sale['customer_id'] ?>" class="text-decoration-none text-navy">
+                                    <i class="bi bi-person me-1 text-teal"></i><?= htmlspecialchars($sale['customer_name']) ?>
+                                </a>
+                            </div>
+                        <?php else: ?>
+                            <div class="fw-bold text-navy"><?= htmlspecialchars($sale['customer_name'] ?: 'Walk-in Customer') ?></div>
+                        <?php endif; ?>
                         <?php if (!empty($sale['customer_phone'])): ?>
                             <div class="small text-muted"><i class="bi bi-telephone me-1"></i><?= htmlspecialchars($sale['customer_phone']) ?></div>
                         <?php endif; ?>

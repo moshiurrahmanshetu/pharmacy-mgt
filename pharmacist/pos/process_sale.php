@@ -29,6 +29,7 @@ if (!$data) {
 
 $customerName  = trim($data['customer_name'] ?? 'Walk-in Customer') ?: 'Walk-in Customer';
 $customerPhone = trim($data['customer_phone'] ?? '') ?: null;
+$customerId    = !empty($data['customer_id']) ? (int)$data['customer_id'] : null;
 $discount      = max(0, (float)($data['discount'] ?? 0));
 $paidAmount    = max(0, (float)($data['paid_amount'] ?? 0));
 $cartItems     = $data['items'] ?? [];
@@ -36,6 +37,21 @@ $cartItems     = $data['items'] ?? [];
 if (empty($cartItems) || !is_array($cartItems)) {
     echo json_encode(['success' => false, 'message' => 'Cart is empty. Please add medicines before checkout.']);
     exit();
+}
+
+// Validate Customer ID if supplied
+if ($customerId !== null && $customerId > 0) {
+    $custCheck = $pdo->prepare("SELECT id, full_name, phone FROM customers WHERE id = :cid LIMIT 1");
+    $custCheck->execute([':cid' => $customerId]);
+    $custRow = $custCheck->fetch(PDO::FETCH_ASSOC);
+    if ($custRow) {
+        $customerName = $custRow['full_name'];
+        if (empty($customerPhone)) {
+            $customerPhone = $custRow['phone'];
+        }
+    } else {
+        $customerId = null;
+    }
 }
 
 // Begin Atomic Database Transaction
@@ -108,14 +124,15 @@ try {
     // 3. Insert into sales (Header)
     $stmtSale = $pdo->prepare("
         INSERT INTO sales (
-            invoice_number, customer_name, customer_phone, 
+            invoice_number, customer_id, customer_name, customer_phone, 
             subtotal, discount, grand_total, paid_amount, due_amount, sold_by
         ) VALUES (
-            :inv, :cname, :cphone, :sub, :disc, :grand, :paid, :due, :sold_by
+            :inv, :cid, :cname, :cphone, :sub, :disc, :grand, :paid, :due, :sold_by
         )
     ");
     $stmtSale->execute([
         ':inv'     => $invoiceNumber,
+        ':cid'     => $customerId,
         ':cname'   => $customerName,
         ':cphone'  => $customerPhone,
         ':sub'     => $calculatedSubtotal,

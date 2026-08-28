@@ -378,6 +378,120 @@ function generate_next_sales_invoice(): string {
         return "INV-" . str_pad((string)time(), 5, '0', STR_PAD_LEFT);
     }
 }
+/**
+ * =============================================================================
+ * Phase 5 Helper Functions: Customer & Prescription Management
+ * =============================================================================
+ */
+
+/**
+ * Search customers by name or phone for live autocomplete / selectors.
+ *
+ * @param string $query
+ * @param int $limit
+ * @return array
+ */
+function searchCustomers(string $query = '', int $limit = 20): array {
+    global $pdo;
+    if (!$pdo) {
+        require_once __DIR__ . '/../config/db.php';
+    }
+
+    try {
+        if (empty($query)) {
+            $stmt = $pdo->prepare("
+                SELECT id, full_name, phone, email, address 
+                FROM customers 
+                ORDER BY full_name ASC 
+                LIMIT :lim
+            ");
+            $stmt->bindValue(':lim', $limit, PDO::PARAM_INT);
+            $stmt->execute();
+        } else {
+            $stmt = $pdo->prepare("
+                SELECT id, full_name, phone, email, address 
+                FROM customers 
+                WHERE full_name LIKE :q1 OR phone LIKE :q2 OR email LIKE :q3 
+                ORDER BY full_name ASC 
+                LIMIT :lim
+            ");
+            $searchWild = '%' . $query . '%';
+            $stmt->bindValue(':q1', $searchWild, PDO::PARAM_STR);
+            $stmt->bindValue(':q2', $searchWild, PDO::PARAM_STR);
+            $stmt->bindValue(':q3', $searchWild, PDO::PARAM_STR);
+            $stmt->bindValue(':lim', $limit, PDO::PARAM_INT);
+            $stmt->execute();
+        }
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        error_log("Error searching customers: " . $e->getMessage());
+        return [];
+    }
+}
+
+/**
+ * Validate and securely upload a prescription file (image/PDF).
+ *
+ * @param array $file $_FILES array element
+ * @return array ['success' => bool, 'file_path' => string|null, 'error' => string|null]
+ */
+function uploadPrescriptionFile(array $file): array {
+    if (!isset($file['error']) || is_array($file['error'])) {
+        return ['success' => false, 'error' => 'Invalid file parameter.'];
+    }
+
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        return match ($file['error']) {
+            UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => ['success' => false, 'error' => 'Exceeded file size limit (Max 5MB).'],
+            UPLOAD_ERR_NO_FILE => ['success' => false, 'error' => 'No file was uploaded.'],
+            default => ['success' => false, 'error' => 'An error occurred during file upload.']
+        };
+    }
+
+    // Max 5MB
+    if ($file['size'] > 5 * 1024 * 1024) {
+        return ['success' => false, 'error' => 'File size exceeds maximum limit of 5MB.'];
+    }
+
+    if (!file_exists($file['tmp_name'])) {
+        return ['success' => false, 'error' => 'Uploaded temporary file not found.'];
+    }
+
+    // Verify MIME Type
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $mime = $finfo->file($file['tmp_name']);
+
+    $allowedMimes = [
+        'image/jpeg'      => 'jpg',
+        'image/png'       => 'png',
+        'image/webp'      => 'webp',
+        'application/pdf' => 'pdf'
+    ];
+
+    if (!isset($allowedMimes[$mime])) {
+        return ['success' => false, 'error' => 'Invalid file type. Only JPG, PNG, WEBP, and PDF documents are permitted.'];
+    }
+
+    $extension = $allowedMimes[$mime];
+    $filename = 'rx_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $extension;
+    $uploadDir = __DIR__ . '/../assets/uploads/prescriptions/';
+
+    if (!is_dir($uploadDir)) {
+        @mkdir($uploadDir, 0755, true);
+    }
+
+    $destination = $uploadDir . $filename;
+    if (!move_uploaded_file($file['tmp_name'], $destination)) {
+        return ['success' => false, 'error' => 'Failed to save uploaded file to storage.'];
+    }
+
+    return [
+        'success'   => true,
+        'file_path' => 'assets/uploads/prescriptions/' . $filename,
+        'filename'  => $filename
+    ];
+}
+
 
 
 

@@ -100,6 +100,22 @@ $currentPage = $current_page ?? 'dashboard';
                 <span>All Sales Invoices</span>
             </a>
         </li>
+
+        <li class="sidebar-heading">Patients & Clinical</li>
+
+        <li class="sidebar-item">
+            <a href="<?= BASE_URL ?>admin/customer/customers.php" class="sidebar-link <?= ($currentPage === 'customers') ? 'active' : '' ?>">
+                <i class="bi bi-people"></i>
+                <span>Customers</span>
+            </a>
+        </li>
+
+        <li class="sidebar-item">
+            <a href="<?= BASE_URL ?>admin/prescription/prescriptions.php" class="sidebar-link <?= ($currentPage === 'prescriptions') ? 'active' : '' ?>">
+                <i class="bi bi-file-earmark-medical"></i>
+                <span>Prescriptions</span>
+            </a>
+        </li>
         <?php endif; ?>
 
         <?php if ($role === 'pharmacist'): ?>
@@ -116,6 +132,22 @@ $currentPage = $current_page ?? 'dashboard';
             <a href="<?= BASE_URL ?>pharmacist/pos/sales_history.php" class="sidebar-link <?= ($currentPage === 'sales_history') ? 'active' : '' ?>">
                 <i class="bi bi-clock-history"></i>
                 <span>My Sales History</span>
+            </a>
+        </li>
+
+        <li class="sidebar-heading">Patients & Clinical</li>
+
+        <li class="sidebar-item">
+            <a href="<?= BASE_URL ?>pharmacist/customer/customers.php" class="sidebar-link <?= ($currentPage === 'customers') ? 'active' : '' ?>">
+                <i class="bi bi-people"></i>
+                <span>Customers</span>
+            </a>
+        </li>
+
+        <li class="sidebar-item">
+            <a href="<?= BASE_URL ?>pharmacist/prescription/prescriptions.php" class="sidebar-link <?= ($currentPage === 'prescriptions') ? 'active' : '' ?>">
+                <i class="bi bi-file-earmark-medical"></i>
+                <span>Prescriptions</span>
             </a>
         </li>
 
@@ -152,6 +184,15 @@ $currentPage = $current_page ?? 'dashboard';
             <a href="<?= BASE_URL ?>cashier/pos/sales_history.php" class="sidebar-link <?= ($currentPage === 'sales_history') ? 'active' : '' ?>">
                 <i class="bi bi-clock-history"></i>
                 <span>My Sales History</span>
+            </a>
+        </li>
+
+        <li class="sidebar-heading">Customer Registry</li>
+
+        <li class="sidebar-item">
+            <a href="<?= BASE_URL ?>cashier/customer/customers.php" class="sidebar-link <?= ($currentPage === 'customers') ? 'active' : '' ?>">
+                <i class="bi bi-people"></i>
+                <span>Customers</span>
             </a>
         </li>
         <?php endif; ?>
