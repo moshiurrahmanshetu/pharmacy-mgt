@@ -186,3 +186,114 @@ function get_avatar_url(?string $avatarFilename = null): string {
     $filename = !empty($avatarFilename) ? $avatarFilename : 'default_avatar.svg';
     return rtrim(BASE_URL, '/') . '/assets/images/' . $filename;
 }
+
+/**
+ * =============================================================================
+ * Phase 2 Helper Functions: Medicine & Inventory Management
+ * =============================================================================
+ */
+
+/**
+ * Dynamically calculate total stock for a medicine from its active batches.
+ *
+ * @param int $medicineId
+ * @return int
+ */
+function getMedicineStock(int $medicineId): int {
+    global $pdo;
+    if (!$pdo) {
+        require_once __DIR__ . '/../config/db.php';
+    }
+    
+    try {
+        $stmt = $pdo->prepare("SELECT COALESCE(SUM(quantity), 0) AS total_stock FROM medicine_batches WHERE medicine_id = :mid");
+        $stmt->execute([':mid' => $medicineId]);
+        return (int)$stmt->fetchColumn();
+    } catch (PDOException $e) {
+        error_log("Error in getMedicineStock: " . $e->getMessage());
+        return 0;
+    }
+}
+
+/**
+ * Calculate batch expiry status relative to current date.
+ * - Expired: expiry_date < today (Gray / Secondary badge)
+ * - Near Expiry: expiry_date <= today + 90 days (Amber / Warning badge)
+ * - Valid: expiry_date > today + 90 days (Green / Success badge)
+ *
+ * @param string $expiryDate YYYY-MM-DD
+ * @return array
+ */
+function getBatchExpiryStatus(string $expiryDate): array {
+    $today = new DateTime('today');
+    $exp = new DateTime($expiryDate);
+    
+    $diffDays = (int)$today->diff($exp)->format('%r%a');
+    
+    if ($diffDays < 0) {
+        return [
+            'status'     => 'expired',
+            'label'      => 'Expired',
+            'badge'      => 'secondary',
+            'class'      => 'text-secondary',
+            'days_left'  => $diffDays,
+            'alert_text' => 'Expired ' . abs($diffDays) . ' day(s) ago'
+        ];
+    } elseif ($diffDays <= 90) {
+        return [
+            'status'     => 'near_expiry',
+            'label'      => 'Near Expiry',
+            'badge'      => 'warning',
+            'class'      => 'text-warning-emphasis',
+            'days_left'  => $diffDays,
+            'alert_text' => $diffDays === 0 ? 'Expires today' : 'Expires in ' . $diffDays . ' day(s)'
+        ];
+    } else {
+        return [
+            'status'     => 'valid',
+            'label'      => 'Valid',
+            'badge'      => 'success',
+            'class'      => 'text-success',
+            'days_left'  => $diffDays,
+            'alert_text' => 'Valid (' . $diffDays . ' days left)'
+        ];
+    }
+}
+
+/**
+ * Format monetary amount with currency symbol.
+ *
+ * @param float|int|string $amount
+ * @param string $currency
+ * @return string
+ */
+function format_currency(float|int|string $amount, string $currency = '$'): string {
+    return $currency . number_format((float)$amount, 2);
+}
+
+/**
+ * Retrieve list of categories for forms and filters.
+ *
+ * @param bool $activeOnly
+ * @return array
+ */
+function getAllCategories(bool $activeOnly = true): array {
+    global $pdo;
+    if (!$pdo) {
+        require_once __DIR__ . '/../config/db.php';
+    }
+    
+    try {
+        $sql = "SELECT id, name, status FROM categories";
+        if ($activeOnly) {
+            $sql .= " WHERE status = 'active'";
+        }
+        $sql .= " ORDER BY name ASC";
+        $stmt = $pdo->query($sql);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        error_log("Error in getAllCategories: " . $e->getMessage());
+        return [];
+    }
+}
+

@@ -38,6 +38,49 @@ $currentPage = $current_page ?? 'dashboard';
             </a>
         </li>
 
+        <?php if ($role === 'admin'): ?>
+        <li class="sidebar-heading">Inventory & Medicines</li>
+
+        <li class="sidebar-item">
+            <a href="<?= BASE_URL ?>admin/medicine/medicines.php" class="sidebar-link <?= ($currentPage === 'medicines') ? 'active' : '' ?>">
+                <i class="bi bi-capsule"></i>
+                <span>All Medicines</span>
+            </a>
+        </li>
+
+        <li class="sidebar-item">
+            <a href="<?= BASE_URL ?>admin/medicine/add_medicine.php" class="sidebar-link <?= ($currentPage === 'add_medicine') ? 'active' : '' ?>">
+                <i class="bi bi-plus-circle"></i>
+                <span>Add Medicine</span>
+            </a>
+        </li>
+
+        <li class="sidebar-item">
+            <a href="<?= BASE_URL ?>admin/medicine/categories.php" class="sidebar-link <?= ($currentPage === 'categories') ? 'active' : '' ?>">
+                <i class="bi bi-tags"></i>
+                <span>Categories</span>
+            </a>
+        </li>
+
+        <li class="sidebar-item">
+            <a href="<?= BASE_URL ?>admin/medicine/batches.php" class="sidebar-link <?= ($currentPage === 'batches') ? 'active' : '' ?>">
+                <i class="bi bi-calendar2-week"></i>
+                <span>Batches & Expiry</span>
+            </a>
+        </li>
+        <?php endif; ?>
+
+        <?php if ($role === 'pharmacist'): ?>
+        <li class="sidebar-heading">Pharmacy Inventory</li>
+
+        <li class="sidebar-item">
+            <a href="<?= BASE_URL ?>pharmacist/medicine/medicines.php" class="sidebar-link <?= ($currentPage === 'medicines') ? 'active' : '' ?>">
+                <i class="bi bi-capsule"></i>
+                <span>View Medicines</span>
+            </a>
+        </li>
+        <?php endif; ?>
+
         <li class="sidebar-heading">Account</li>
 
         <li class="sidebar-item">
