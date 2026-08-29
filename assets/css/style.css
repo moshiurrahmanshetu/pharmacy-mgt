@@ -243,6 +243,14 @@ body {
   color: #ffffff;
 }
 
+.submenu-chevron {
+  transition: transform var(--transition-speed) ease;
+}
+
+.sidebar-link[aria-expanded="true"] .submenu-chevron {
+  transform: rotate(180deg);
+}
+
 .sidebar-footer {
   padding: 1rem;
   border-top: 1px solid rgba(255, 255, 255, 0.08);

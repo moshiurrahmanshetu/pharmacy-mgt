@@ -184,7 +184,10 @@ function format_role(string $role): string {
  */
 function get_avatar_url(?string $avatarFilename = null): string {
     $filename = !empty($avatarFilename) ? $avatarFilename : 'default_avatar.svg';
-    return rtrim(BASE_URL, '/') . '/assets/images/' . $filename;
+    if (str_starts_with($filename, 'http://') || str_starts_with($filename, 'https://')) {
+        return $filename;
+    }
+    return rtrim(BASE_URL, '/') . '/assets/images/' . ltrim($filename, '/');
 }
 
 /**
@@ -264,11 +267,85 @@ function getBatchExpiryStatus(string $expiryDate): array {
  * Format monetary amount with currency symbol.
  *
  * @param float|int|string $amount
- * @param string $currency
+ * @param string|null $currency
  * @return string
  */
-function format_currency(float|int|string $amount, string $currency = '$'): string {
+function format_currency(float|int|string $amount, ?string $currency = null): string {
+    if ($currency === null) {
+        $currency = getSetting('currency_symbol', '৳');
+    }
     return $currency . number_format((float)$amount, 2);
+}
+
+/**
+ * =============================================================================
+ * Phase 6 Helper Functions: System Settings & Configurations
+ * =============================================================================
+ */
+
+/**
+ * Retrieve a system setting by key from the database (id=1) with in-memory memoization.
+ *
+ * @param string $key
+ * @param mixed $default
+ * @return mixed
+ */
+function getSetting(string $key, mixed $default = null): mixed {
+    static $settingsCache = null;
+
+    if ($settingsCache === null) {
+        global $pdo;
+        if (!$pdo) {
+            require_once __DIR__ . '/../config/db.php';
+        }
+        try {
+            $stmt = $pdo->query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            $settingsCache = $row ?: [];
+        } catch (Throwable $e) {
+            error_log("Error retrieving system settings: " . $e->getMessage());
+            $settingsCache = [];
+        }
+    }
+
+    if (isset($settingsCache[$key]) && $settingsCache[$key] !== null && $settingsCache[$key] !== '') {
+        return $settingsCache[$key];
+    }
+
+    // Sensible fallback defaults if not present
+    $fallbackDefaults = [
+        'pharmacy_name'           => 'MediCare Pharmacy',
+        'address'                 => '742 Evergreen Medical Plaza, Dhaka',
+        'phone'                   => '+880 1711-000000',
+        'logo'                    => 'logo.svg',
+        'invoice_prefix'          => 'INV-',
+        'purchase_invoice_prefix' => 'PUR-',
+        'currency_symbol'         => '৳',
+        'tax_percent'             => 0.00,
+        'invoice_footer'          => 'Thank you for your purchase!'
+    ];
+
+    return $default ?? ($fallbackDefaults[$key] ?? null);
+}
+
+/**
+ * Retrieve all settings as an associative array.
+ *
+ * @return array
+ */
+function getAllSettings(): array {
+    global $pdo;
+    if (!$pdo) {
+        require_once __DIR__ . '/../config/db.php';
+    }
+    try {
+        $stmt = $pdo->query("SELECT * FROM settings WHERE id = 1 LIMIT 1");
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row ?: [];
+    } catch (Throwable $e) {
+        error_log("Error retrieving all settings: " . $e->getMessage());
+        return [];
+    }
 }
 
 /**
@@ -314,14 +391,15 @@ function generate_next_purchase_invoice(): string {
         require_once __DIR__ . '/../config/db.php';
     }
     
+    $prefix = getSetting('purchase_invoice_prefix', 'PUR-');
     try {
         $stmt = $pdo->query("SELECT MAX(id) AS max_id FROM purchases");
         $maxId = (int)$stmt->fetchColumn();
         $nextId = $maxId + 1;
-        return sprintf("PUR-%05d", $nextId);
+        return sprintf("%s%05d", $prefix, $nextId);
     } catch (PDOException $e) {
         error_log("Error generating purchase invoice number: " . $e->getMessage());
-        return "PUR-" . str_pad((string)time(), 5, '0', STR_PAD_LEFT);
+        return $prefix . str_pad((string)time(), 5, '0', STR_PAD_LEFT);
     }
 }
 
@@ -368,14 +446,15 @@ function generate_next_sales_invoice(): string {
         require_once __DIR__ . '/../config/db.php';
     }
     
+    $prefix = getSetting('invoice_prefix', 'INV-');
     try {
         $stmt = $pdo->query("SELECT MAX(id) AS max_id FROM sales");
         $maxId = (int)$stmt->fetchColumn();
         $nextId = $maxId + 1;
-        return sprintf("INV-%05d", $nextId);
+        return sprintf("%s%05d", $prefix, $nextId);
     } catch (PDOException $e) {
         error_log("Error generating sales invoice number: " . $e->getMessage());
-        return "INV-" . str_pad((string)time(), 5, '0', STR_PAD_LEFT);
+        return $prefix . str_pad((string)time(), 5, '0', STR_PAD_LEFT);
     }
 }
 /**

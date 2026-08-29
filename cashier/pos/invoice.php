@@ -102,7 +102,7 @@ require_once __DIR__ . '/../../includes/header.php';
                 <div class="text-center border-bottom pb-4 mb-4">
                     <div class="d-inline-flex align-items-center mb-2">
                         <img src="<?= BASE_URL ?>assets/images/logo.svg" alt="<?= APP_NAME ?>" width="40" height="40" class="me-2">
-                        <h4 class="fw-bold text-navy mb-0"><?= APP_NAME ?></h4>
+                        <h4 class="fw-bold text-navy mb-0"><?= htmlspecialchars(getSetting('pharmacy_name', APP_NAME)) ?></h4>
                     </div>
                     <div class="text-muted small"><?= APP_TAGLINE ?></div>
                     <div class="text-secondary smaller mt-1">Authorized Pharmacy &bull; Phone: +1 (555) 019-2834</div>

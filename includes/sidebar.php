@@ -116,6 +116,65 @@ $currentPage = $current_page ?? 'dashboard';
                 <span>Prescriptions</span>
             </a>
         </li>
+
+        <li class="sidebar-heading">Reports & Analytics</li>
+
+        <li class="sidebar-item">
+            <?php 
+            $isReportsActive = in_array($currentPage, ['sales_report', 'purchase_report', 'inventory_report', 'profit_report']);
+            ?>
+            <a class="sidebar-link d-flex justify-content-between align-items-center <?= $isReportsActive ? 'active' : '' ?>" data-bs-toggle="collapse" href="#reportsMenu" role="button" aria-expanded="<?= $isReportsActive ? 'true' : 'false' ?>" aria-controls="reportsMenu">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-bar-chart-line"></i>
+                    <span>Reports</span>
+                </div>
+                <i class="bi bi-chevron-down submenu-chevron" style="font-size: 0.72rem; min-width: auto;"></i>
+            </a>
+            <div class="collapse <?= $isReportsActive ? 'show' : '' ?>" id="reportsMenu">
+                <ul class="list-unstyled ps-3 pt-1 mb-1">
+                    <li>
+                        <a href="<?= BASE_URL ?>admin/reports/sales_report.php" class="sidebar-link py-1 px-2 mb-1 <?= ($currentPage === 'sales_report') ? 'active' : '' ?>" style="font-size: 0.84rem;">
+                            <i class="bi bi-receipt me-1" style="font-size: 0.9rem; min-width: 20px;"></i>
+                            <span>Sales Report</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?= BASE_URL ?>admin/reports/purchase_report.php" class="sidebar-link py-1 px-2 mb-1 <?= ($currentPage === 'purchase_report') ? 'active' : '' ?>" style="font-size: 0.84rem;">
+                            <i class="bi bi-truck me-1" style="font-size: 0.9rem; min-width: 20px;"></i>
+                            <span>Purchase Report</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?= BASE_URL ?>admin/reports/inventory_report.php" class="sidebar-link py-1 px-2 mb-1 <?= ($currentPage === 'inventory_report') ? 'active' : '' ?>" style="font-size: 0.84rem;">
+                            <i class="bi bi-boxes me-1" style="font-size: 0.9rem; min-width: 20px;"></i>
+                            <span>Inventory Report</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?= BASE_URL ?>admin/reports/profit_report.php" class="sidebar-link py-1 px-2 mb-1 <?= ($currentPage === 'profit_report') ? 'active' : '' ?>" style="font-size: 0.84rem;">
+                            <i class="bi bi-graph-up-arrow me-1" style="font-size: 0.9rem; min-width: 20px;"></i>
+                            <span>Profit Report</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </li>
+
+        <li class="sidebar-heading">Administration</li>
+
+        <li class="sidebar-item">
+            <a href="<?= BASE_URL ?>admin/users/users.php" class="sidebar-link <?= in_array($currentPage, ['users', 'add_user', 'edit_user']) ? 'active' : '' ?>">
+                <i class="bi bi-people-fill"></i>
+                <span>User Management</span>
+            </a>
+        </li>
+
+        <li class="sidebar-item">
+            <a href="<?= BASE_URL ?>admin/settings/settings.php" class="sidebar-link <?= ($currentPage === 'settings') ? 'active' : '' ?>">
+                <i class="bi bi-gear-fill"></i>
+                <span>System Settings</span>
+            </a>
+        </li>
         <?php endif; ?>
 
         <?php if ($role === 'pharmacist'): ?>
@@ -200,9 +259,16 @@ $currentPage = $current_page ?? 'dashboard';
         <li class="sidebar-heading">Account</li>
 
         <li class="sidebar-item">
-            <a href="#" class="sidebar-link <?= ($currentPage === 'profile') ? 'active' : '' ?>" title="Profile (Coming in next phase)">
+            <a href="<?= BASE_URL ?>profile/profile.php" class="sidebar-link <?= ($currentPage === 'profile') ? 'active' : '' ?>">
                 <i class="bi bi-person-gear"></i>
                 <span>My Profile</span>
+            </a>
+        </li>
+
+        <li class="sidebar-item">
+            <a href="<?= BASE_URL ?>profile/change_password.php" class="sidebar-link <?= ($currentPage === 'change_password') ? 'active' : '' ?>">
+                <i class="bi bi-shield-lock"></i>
+                <span>Change Password</span>
             </a>
         </li>
 

@@ -70,8 +70,13 @@ $pageTitle = isset($page_title) ? $page_title . ' - ' . APP_NAME : APP_NAME;
                         <div class="mt-1"><span class="badge role-badge role-badge-<?= $user['role'] ?>"><?= format_role($user['role']) ?></span></div>
                     </li>
                     <li>
-                        <a class="dropdown-item py-2 small" href="#">
+                        <a class="dropdown-item py-2 small" href="<?= BASE_URL ?>profile/profile.php">
                             <i class="bi bi-person me-2 text-muted"></i> My Profile
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item py-2 small" href="<?= BASE_URL ?>profile/change_password.php">
+                            <i class="bi bi-key me-2 text-muted"></i> Change Password
                         </a>
                     </li>
                     <li><hr class="dropdown-divider my-1"></li>
