@@ -4,6 +4,11 @@
  * Pharmacy Management System - Phase 1
  */
 
+if (!file_exists(__DIR__ . '/../config/installed.lock')) {
+    header("Location: ../install/index.php");
+    exit();
+}
+
 require_once __DIR__ . '/../config/constants.php';
 require_once __DIR__ . '/../includes/functions.php';
 

@@ -1,0 +1,8 @@
+PharmaCare RMS - Installation Lock File
+Installed On: 2026-08-29 19:35:21
+PHP Version: 8.1.25
+Database: pharmacy_db
+Admin Email: m@gmail.com
+Lock Status: PERMANENTLY LOCKED
+
+To reinstall, delete this installed.lock file manually from your server.
